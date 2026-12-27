@@ -11,8 +11,7 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   title: "Koroshina by Dina Omar | كروشينا — Keep It Simple",
-  description:
-    "غزلٌ بالحب.. ودفءٌ يُصنع خصيصاً لكِ • كل قطعة حكاية شغف بدأت منذ 9 سنوات — دينا عمر",
+  description: "بدأنا معاكوا من 2017 ومكملين بيكو إن شاء الله 😍❤️",
   icons: {
     icon: "/images/logo.png",
   },

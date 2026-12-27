@@ -9,14 +9,11 @@ export async function GET() {
   }
 
   try {
-    const [courses, reviews, wheelSpins] = await Promise.all([
+    const [courses, reviews] = await Promise.all([
       prisma.courseRegistration.findMany({
         orderBy: { createdAt: "desc" },
       }),
       prisma.feedback.findMany({
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.wheelSpin.findMany({
         orderBy: { createdAt: "desc" },
       }),
     ]);
@@ -32,23 +29,15 @@ export async function GET() {
           )
         : 0;
 
-    const winningSpins = wheelSpins.filter((s) => Boolean(s.couponCode));
-    const totalPrizes = winningSpins.length;
-    const redeemedPrizes = winningSpins.filter((s) => s.isRedeemed).length;
-
     return NextResponse.json({
       admin: session.username,
       summary: {
         totalCourses,
         totalReviews,
         averageRating,
-        totalPrizes,
-        redeemedPrizes,
-        totalSpins: wheelSpins.length,
       },
       courses,
       reviews,
-      wheelSpins,
     });
   } catch (error) {
     console.error("Admin dashboard fetch error:", error);

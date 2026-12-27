@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Heart,
   Home,
@@ -30,10 +29,10 @@ const LEVELS = [
 ] as const;
 
 const GALLERY_PIECES = [
-  { src: "/images/products/piece-1.jpeg", alt: "قطعة كروشيه يدوية من Koroshina" },
-  { src: "/images/products/piece-2.jpeg", alt: "شغل كروشيه فاخر من Koroshina" },
-  { src: "/images/products/piece-3.jpeg", alt: "تصميم هاند ميد من Koroshina" },
-  { src: "/images/products/piece-4.jpeg", alt: "إبداع يدوي من Koroshina" },
+  { src: "/images/products/1.png", alt: "قطعة كروشيه يدوية من Koroshina 1" },
+  { src: "/images/products/2.png", alt: "شغل كروشيه فاخر من Koroshina 2" },
+  { src: "/images/products/3.jpeg", alt: "تصميم هاند ميد من Koroshina 3" },
+  { src: "/images/products/4.png", alt: "إبداع يدوي من Koroshina 4" },
 ];
 
 export default function CourseRegistrationPage() {
@@ -161,11 +160,6 @@ export default function CourseRegistrationPage() {
 
         {/* Course Intro Card (Deep Royal Plum with Warm Gold Accents) */}
         <section className="relative overflow-hidden rounded-[28px] border-2 border-[#C9A24D] bg-gradient-to-b from-[#3B1D4A]/95 to-[#4A235A]/95 p-6 text-[#FAF7F2] shadow-[0_14px_34px_rgba(59,29,74,0.28)] backdrop-blur-sm">
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#C9A24D]/50 bg-white/10 px-3 py-1 text-xs font-bold text-[#F6E7C1]">
-            <BookOpen className="h-3.5 w-3.5 text-[#C9A24D]" />
-            <span>كورس الكروشيه التفاعلي</span>
-          </div>
-
           <h1
             dir="ltr"
             className="text-right text-2xl font-extrabold tracking-wide text-[#F6E7C1]"

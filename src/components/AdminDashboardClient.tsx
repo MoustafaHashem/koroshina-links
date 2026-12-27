@@ -1,20 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
-  Gift,
   Loader2,
   Lock,
   LogOut,
   MessageCircle,
   RefreshCw,
-  Search,
   Star,
-  Ticket,
   Users,
 } from "lucide-react";
 import { toWhatsAppNumber } from "@/lib/phone";
@@ -40,29 +36,15 @@ interface ReviewItem {
   createdAt: string;
 }
 
-interface WheelSpinItem {
-  id: string;
-  name: string;
-  phone: string;
-  prize: string;
-  couponCode: string | null;
-  isRedeemed: boolean;
-  createdAt: string;
-}
-
 interface DashboardData {
   admin: string;
   summary: {
     totalCourses: number;
     totalReviews: number;
     averageRating: number;
-    totalPrizes: number;
-    redeemedPrizes: number;
-    totalSpins: number;
   };
   courses: CourseItem[];
   reviews: ReviewItem[];
-  wheelSpins: WheelSpinItem[];
 }
 
 const COURSE_STATUSES = ["جديد", "تم التواصل", "مؤكد"] as const;
@@ -94,10 +76,7 @@ export default function AdminDashboardClient({
 
   const [data, setData] = useState<DashboardData | null>(null);
   const [loadingData, setLoadingData] = useState(initialAuthenticated);
-  const [activeTab, setActiveTab] = useState<"courses" | "reviews" | "wheel">(
-    "courses"
-  );
-  const [wheelSearch, setWheelSearch] = useState("");
+  const [activeTab, setActiveTab] = useState<"courses" | "reviews">("courses");
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
 
   const fetchDashboard = useCallback(async () => {
@@ -178,51 +157,6 @@ export default function AdminDashboardClient({
     }
   };
 
-  const handleToggleRedeem = async (spin: WheelSpinItem) => {
-    const nextRedeemed = !spin.isRedeemed;
-    setBusyIds((prev) => ({ ...prev, [spin.id]: true }));
-    try {
-      const res = await fetch(`/api/admin/wheel/${spin.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isRedeemed: nextRedeemed }),
-      });
-      if (res.ok) {
-        setData((prev) => {
-          if (!prev) return prev;
-          const updatedSpins = prev.wheelSpins.map((s) =>
-            s.id === spin.id ? { ...s, isRedeemed: nextRedeemed } : s
-          );
-          const redeemedPrizes = updatedSpins.filter(
-            (s) => Boolean(s.couponCode) && s.isRedeemed
-          ).length;
-          return {
-            ...prev,
-            wheelSpins: updatedSpins,
-            summary: {
-              ...prev.summary,
-              redeemedPrizes,
-            },
-          };
-        });
-      }
-    } finally {
-      setBusyIds((prev) => ({ ...prev, [spin.id]: false }));
-    }
-  };
-
-  const filteredWheelSpins = useMemo(() => {
-    if (!data) return [];
-    const q = wheelSearch.trim().toLowerCase();
-    if (!q) return data.wheelSpins;
-    return data.wheelSpins.filter((item) => {
-      const code = (item.couponCode || "").toLowerCase();
-      const phone = item.phone.toLowerCase();
-      const name = item.name.toLowerCase();
-      return code.includes(q) || phone.includes(q) || name.includes(q);
-    });
-  }, [data, wheelSearch]);
-
   // 1. Arabic Login Screen
   if (!authenticated) {
     return (
@@ -244,7 +178,7 @@ export default function AdminDashboardClient({
               لوحة تحكم Koroshina
             </h1>
             <p className="mt-1 text-xs text-[#2D2430]/70">
-              سجّلي الدخول لإدارة الكورسات، الريفيوهات، وكوبونات العجلة
+              سجّلي الدخول لإدارة حجوزات الكورس والريفيوهات
             </p>
           </div>
 
@@ -342,7 +276,7 @@ export default function AdminDashboardClient({
                 لوحة تحكم Koroshina
               </h1>
               <p className="text-xs text-[#2D2430]/65">
-                أهلاً دينا ✨ متابعة الكورسات والبازار والهدايا
+                أهلاً دينا ✨ متابعة الكورسات والريفيوهات
               </p>
             </div>
           </div>
@@ -381,7 +315,7 @@ export default function AdminDashboardClient({
         </header>
 
         {/* Summary Cards */}
-        <section className="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <section className="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {/* Total Course Registrations */}
           <div className="rounded-2xl border border-[#C9A24D]/50 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
@@ -420,33 +354,10 @@ export default function AdminDashboardClient({
               من إجمالي {data?.summary.totalReviews ?? 0} تقييم
             </p>
           </div>
-
-          {/* Wheel Prizes & Redeemed Coupons */}
-          <div className="rounded-2xl border border-[#C9A24D]/50 bg-[#3B1D4A] p-5 text-[#FAF7F2] shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#F6E7C1]">
-                كوبونات وهدايا العجلة
-              </span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-[#C9A24D]">
-                <Gift className="h-4 w-4" />
-              </span>
-            </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <p className="text-3xl font-extrabold text-white">
-                {data?.summary.totalPrizes ?? "—"}
-              </p>
-              <span className="text-xs font-semibold text-[#C9A24D]">
-                ({data?.summary.redeemedPrizes ?? 0} تم استخدامها)
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] text-[#FAF7F2]/70">
-              إجمالي المحاولات: {data?.summary.totalSpins ?? 0}
-            </p>
-          </div>
         </section>
 
-        {/* 3 Clean Tabs */}
-        <nav className="mb-5 grid grid-cols-3 gap-2 rounded-2xl border border-[#C9A24D]/45 bg-white p-1.5 shadow-xs">
+        {/* 2 Clean Tabs */}
+        <nav className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#C9A24D]/45 bg-white p-1.5 shadow-xs">
           <button
             type="button"
             onClick={() => setActiveTab("courses")}
@@ -471,19 +382,6 @@ export default function AdminDashboardClient({
           >
             <Star className="h-4 w-4 shrink-0" />
             <span>الريفيوهات</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("wheel")}
-            className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition sm:text-sm ${
-              activeTab === "wheel"
-                ? "bg-[#5B2C6F] text-white shadow-xs"
-                : "text-[#3B1D4A] hover:bg-[#FAF7F2]"
-            }`}
-          >
-            <Ticket className="h-4 w-4 shrink-0" />
-            <span>كوبونات العجلة</span>
           </button>
         </nav>
 
@@ -588,7 +486,7 @@ export default function AdminDashboardClient({
               </div>
             )}
           </section>
-        ) : activeTab === "reviews" ? (
+        ) : (
           <section className="rounded-2xl border border-[#C9A24D]/45 bg-white p-4 shadow-xs sm:p-5">
             <h2 className="mb-4 text-base font-extrabold text-[#3B1D4A]">
               الريفيوهات وتقييمات البازار ({data?.reviews.length ?? 0})
@@ -644,105 +542,6 @@ export default function AdminDashboardClient({
                     </div>
                   </article>
                 ))}
-              </div>
-            )}
-          </section>
-        ) : (
-          <section className="rounded-2xl border border-[#C9A24D]/45 bg-white p-4 shadow-xs sm:p-5">
-            <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <h2 className="text-base font-extrabold text-[#3B1D4A]">
-                كوبونات وهدايا العجلة ({filteredWheelSpins.length})
-              </h2>
-
-              {/* Search by Code or Phone */}
-              <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B2C6F]/60" />
-                <input
-                  type="text"
-                  value={wheelSearch}
-                  onChange={(e) => setWheelSearch(e.target.value)}
-                  placeholder="ابحثي بالكود أو رقم الموبايل..."
-                  className="w-full rounded-xl border border-[#C9A24D]/50 bg-[#FAF7F2] py-2 pl-3 pr-9 text-xs text-[#2D2430] outline-none transition focus:border-[#5B2C6F] focus:bg-white"
-                />
-              </div>
-            </div>
-
-            {filteredWheelSpins.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#2D2430]/60">
-                لا توجد نتائج مطابقة.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {filteredWheelSpins.map((spin) => {
-                  const hasCode = Boolean(spin.couponCode);
-                  return (
-                    <div
-                      key={spin.id}
-                      className="flex flex-col justify-between gap-3 rounded-2xl border border-[#C9A24D]/35 bg-[#FAF7F2]/65 p-4 sm:flex-row sm:items-center"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-extrabold text-[#3B1D4A]">
-                            {spin.name}
-                          </span>
-                          <span className="rounded-full bg-[#5B2C6F]/10 px-2.5 py-0.5 text-xs font-bold text-[#5B2C6F]">
-                            {spin.prize}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#2D2430]/75">
-                          <span dir="ltr" className="font-mono font-semibold">
-                            {spin.phone}
-                          </span>
-                          {spin.couponCode && (
-                            <span
-                              dir="ltr"
-                              className="rounded-lg border border-dashed border-[#C9A24D] bg-white px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#3B1D4A]"
-                            >
-                              {spin.couponCode}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-[#2D2430]/55">
-                          {formatArabicDate(spin.createdAt)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <a
-                          href={`https://wa.me/${toWhatsAppNumber(spin.phone)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`واتساب ${spin.name}`}
-                          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#25D366] text-white shadow-xs transition hover:bg-[#1FB858]"
-                        >
-                          <MessageCircle className="h-5 w-5" />
-                        </a>
-
-                        {hasCode ? (
-                          <button
-                            type="button"
-                            disabled={Boolean(busyIds[spin.id])}
-                            onClick={() => void handleToggleRedeem(spin)}
-                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition active:scale-95 ${
-                              spin.isRedeemed
-                                ? "border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                                : "border-[#C9A24D] bg-white text-[#5B2C6F] hover:bg-[#5B2C6F] hover:text-white"
-                            }`}
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>
-                              {spin.isRedeemed ? "تم الاستخدام" : "متاح"}
-                            </span>
-                          </button>
-                        ) : (
-                          <span className="rounded-xl bg-[#2D2430]/10 px-3 py-2 text-xs font-semibold text-[#2D2430]/60">
-                            بدون كوبون
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             )}
           </section>

@@ -3,27 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ChevronLeft,
-  Gift,
-  MessageCircle,
-  Sparkles,
-  Star,
-} from "lucide-react";
-import SpinWheelModal from "@/components/SpinWheelModal";
+import { ChevronLeft, Sparkles, Star } from "lucide-react";
 import FeedbackModal from "@/components/FeedbackModal";
-import {
-  BRAND_FACEBOOK_URL,
-  BRAND_INSTAGRAM_URL,
-  BRAND_WHATSAPP_NUMBER,
-} from "@/lib/phone";
-
-const CUSTOM_ORDER_TEXT =
-  "أهلاً دينا، حابة أطلب قطعة كروشيه مخصصة من Koroshina 🧶";
+import { BRAND_FACEBOOK_URL, BRAND_INSTAGRAM_URL } from "@/lib/phone";
 
 export default function BioLinkHub() {
   const router = useRouter();
-  const [wheelOpen, setWheelOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   // 3-second secret long-press state for Logo Medallion -> /admin
@@ -58,7 +43,6 @@ export default function BioLinkHub() {
 
     progressIntervalRef.current = setInterval(() => {
       const elapsed = Date.now() - startedAt;
-      // Show subtle gold ring progress only after 450ms so normal taps feel untouched
       if (elapsed >= 450) {
         const pct = Math.min(100, ((elapsed - 450) / 2550) * 100);
         setHoldProgress(pct);
@@ -79,11 +63,6 @@ export default function BioLinkHub() {
       clearLongPress();
     }
   };
-
-  const whatsappDirectUrl = `https://wa.me/${BRAND_WHATSAPP_NUMBER}`;
-  const customOrderWhatsappUrl = `https://wa.me/${BRAND_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    CUSTOM_ORDER_TEXT
-  )}`;
 
   const ringCircumference = 2 * Math.PI * 76;
   const ringOffset =
@@ -148,42 +127,18 @@ export default function BioLinkHub() {
           )}
         </div>
 
-        {/* 2. Warm Handmade Bio */}
+        {/* 2. Warm Bio */}
         <header className="mb-5 text-center">
-          <h1 className="text-[22px] font-extrabold leading-snug tracking-tight text-[#2D2430] drop-shadow-[0_1px_8px_rgba(250,247,242,0.95)] sm:text-[24px]">
-            غزلٌ بالحب.. ودفءٌ يُصنع خصيصاً لكِ
+          <h1 className="text-[20px] font-extrabold leading-relaxed tracking-tight text-[#2D2430] drop-shadow-[0_1px_8px_rgba(250,247,242,0.95)] sm:text-[22px]">
+            بدأنا معاكوا من 2017 ومكملين بيكو إن شاء الله 😍❤️
           </h1>
-          <p className="mt-1.5 text-[13.5px] font-bold text-[#2D2430]/90 drop-shadow-[0_1px_6px_rgba(250,247,242,0.95)] sm:text-sm">
-            كل قطعة حكاية شغف بدأت منذ 9 سنوات • دينا عمر
-          </p>
         </header>
 
-        {/* 3. Three Minimalist Social Icons Row */}
+        {/* 3. Minimalist Social Icons Row (Facebook & Instagram) */}
         <nav
           aria-label="حسابات التواصل الاجتماعي"
-          className="mb-6 flex items-center justify-center gap-6"
+          className="mb-7 flex items-center justify-center gap-7"
         >
-          {/* WhatsApp */}
-          <a
-            href={whatsappDirectUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="تواصلي معنا عبر واتساب"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-[#3B1D4A] transition duration-200 hover:-translate-y-0.5 hover:bg-white/75 hover:text-[#5B2C6F] active:scale-95"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-7 w-7"
-            >
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-            </svg>
-          </a>
-
           {/* Facebook */}
           <a
             href={BRAND_FACEBOOK_URL}
@@ -230,37 +185,15 @@ export default function BioLinkHub() {
           </a>
         </nav>
 
-        {/* 4. Four Main Action Pill Buttons (Stacked Vertically) */}
+        {/* 4. Main Action Pill Buttons */}
         <section
           aria-label="الروابط الرئيسية"
-          className="flex w-full flex-col gap-3.5"
+          className="flex w-full flex-col gap-4"
         >
-          {/* Button 1: Spin the Wheel (Highlighted Royal Purple Pill with Gold Border) */}
-          <button
-            type="button"
-            onClick={() => setWheelOpen(true)}
-            className="group relative flex w-full items-center justify-between rounded-full border-2 border-[#C9A24D] bg-gradient-to-l from-[#5B2C6F] to-[#431F54] px-5 py-3.5 text-right text-white shadow-[0_8px_24px_rgba(59,29,74,0.32)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.985]"
-          >
-            <span className="flex items-center gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#F6E7C1]">
-                <Gift className="h-5 w-5" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-[14.5px] font-extrabold leading-snug">
-                  جرّبي حظك • عجلة الخصومات والهدايا 🎁
-                </span>
-                <span className="mt-0.5 text-[11.5px] font-medium text-[#FAF7F2]/80">
-                  لفّي العجلة واكسبي خصم فوري أو هدية مجانية
-                </span>
-              </span>
-            </span>
-            <ChevronLeft className="h-5 w-5 shrink-0 text-[#E9C77B] transition group-hover:-translate-x-1" />
-          </button>
-
-          {/* Button 2: Course Registration (Deep Royal Plum Pill with Gold Accent) */}
+          {/* Button 1: Course Registration */}
           <Link
             href="/course"
-            className="group flex w-full items-center justify-between rounded-full border-2 border-[#C9A24D] bg-[#3B1D4A] px-5 py-3.5 text-right shadow-[0_8px_24px_rgba(59,29,74,0.28)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#49245B] active:scale-[0.985]"
+            className="group flex w-full items-center justify-between rounded-full border-2 border-[#C9A24D] bg-gradient-to-l from-[#5B2C6F] to-[#3B1D4A] px-5 py-4 text-right shadow-[0_8px_24px_rgba(59,29,74,0.3)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.985]"
           >
             <span className="flex items-center gap-3.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C9A24D]/15 text-[#E9C77B]">
@@ -278,34 +211,11 @@ export default function BioLinkHub() {
             <ChevronLeft className="h-5 w-5 shrink-0 text-[#C9A24D] transition group-hover:-translate-x-1" />
           </Link>
 
-          {/* Button 3: Custom Order WhatsApp (Frosted Cream-White Glass Pill with Gold Border) */}
-          <a
-            href={customOrderWhatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="frosted-surface group flex w-full items-center justify-between rounded-full border-2 border-[#C9A24D] px-5 py-3.5 text-right text-[#2D2430] shadow-[0_6px_22px_rgba(45,36,48,0.12)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#FFFDF9] active:scale-[0.985]"
-          >
-            <span className="flex items-center gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5B2C6F]/10 text-[#3B1D4A]">
-                <MessageCircle className="h-5 w-5" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-[14.5px] font-extrabold leading-snug text-[#2D2430]">
-                  اطلبي قطعتك المخصصة عبر واتساب
-                </span>
-                <span className="mt-0.5 text-[11.5px] font-semibold text-[#2D2430]/75">
-                  عندك تصميم أو لون في بالك؟ ننفذه لكِ بكل حب ودفء
-                </span>
-              </span>
-            </span>
-            <ChevronLeft className="h-5 w-5 shrink-0 text-[#5B2C6F]/70 transition group-hover:-translate-x-1" />
-          </a>
-
-          {/* Button 4: Bazaar & Craft Feedback (Frosted Cream-White Glass Pill with Gold Border) */}
+          {/* Button 2: Bazaar & Craft Feedback Modal */}
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="frosted-surface group flex w-full items-center justify-between rounded-full border-2 border-[#C9A24D] px-5 py-3.5 text-right text-[#2D2430] shadow-[0_6px_22px_rgba(45,36,48,0.12)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#FFFDF9] active:scale-[0.985]"
+            className="frosted-surface group flex w-full items-center justify-between rounded-full border-2 border-[#C9A24D] px-5 py-4 text-right text-[#2D2430] shadow-[0_6px_22px_rgba(45,36,48,0.12)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#FFFDF9] active:scale-[0.985]"
           >
             <span className="flex items-center gap-3.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C9A24D]/15 text-[#3B1D4A]">
@@ -324,9 +234,6 @@ export default function BioLinkHub() {
           </button>
         </section>
       </div>
-
-      {/* Interactive Spin-the-Wheel Modal */}
-      <SpinWheelModal isOpen={wheelOpen} onClose={() => setWheelOpen(false)} />
 
       {/* Bazaar & Craft Feedback Modal */}
       <FeedbackModal
