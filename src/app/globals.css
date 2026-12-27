@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #FAF7F2;
+  --plum-primary: #5B2C6F;
+  --plum-deep: #3B1D4A;
+  --gold: #C9A24D;
+  --text-plum: #2D2430;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    background-color: #FAF7F2;
+    color: #2D2430;
+  }
+
+  body {
+    font-family: var(--font-cairo), "Cairo", system-ui, -apple-system, sans-serif;
+    background-color: #FAF7F2;
+    color: #2D2430;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+.frosted-surface {
+  background: rgba(255, 252, 247, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.bio-veil {
+  background:
+    radial-gradient(
+      ellipse 78% 52% at 50% 34%,
+      rgba(250, 247, 242, 0.90) 0%,
+      rgba(250, 247, 242, 0.68) 48%,
+      rgba(250, 247, 242, 0.14) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(250, 247, 242, 0.14) 0%,
+      rgba(250, 247, 242, 0.22) 55%,
+      rgba(250, 247, 242, 0.16) 100%
+    );
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentle-float 4s ease-in-out infinite;
+}
+
+@keyframes gold-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(201, 162, 77, 0.35), 0 12px 32px rgba(59, 29, 74, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(201, 162, 77, 0.08), 0 16px 38px rgba(59, 29, 74, 0.18);
+  }
+}
+
+.medallion-glow {
+  animation: gold-pulse 3.6s ease-in-out infinite;
+}

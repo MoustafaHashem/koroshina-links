@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CourseRegistration {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  area      String
+  level     String   @default("مبتدئة تماماً")
+  source    String
+  notes     String?
+  status    String   @default("جديد")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  name      String
+  rating    Int
+  comment   String
+  canShare  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model WheelSpin {
+  id         String   @id @default(cuid())
+  name       String
+  phone      String   @unique
+  prize      String
+  couponCode String?  @unique
+  isRedeemed Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
