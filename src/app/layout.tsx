@@ -10,7 +10,7 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Koroshina by Dina Omar | كروشينا — Keep It Simple",
+  title: "koroshina",
   description: "بدأنا معاكوا من 2017 ومكملين بيكو إن شاء الله 😍❤️",
   icons: {
     icon: "/images/logo.png",
